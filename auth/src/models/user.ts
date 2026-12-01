@@ -20,11 +20,13 @@ interface UserDoc extends mongoose.Document {
 // 3. What the User MODEL (the collection-level thing) looks like
 // An interface that describes the properties
 // that a user Model has
+
+// Represents the Mongoose model and its custom static method.
 interface UserModel extends mongoose.Model<UserDoc> {
-  build(attrs: UserAttrs): UserDoc;
+  build(attrs: UserAttrs): mongoose.HydratedDocument<UserDoc>;
 }
 
-const userSchema = new mongoose.Schema(
+const userSchema = new mongoose.Schema<UserDoc, UserModel>(
   {
     email: {
       type: String,
@@ -37,11 +39,13 @@ const userSchema = new mongoose.Schema(
   },
   {
     toJSON: {
-      transform(doc, ret) {
-        ret.id = ret._id;
-        delete ret._id;
-        delete ret.password;
-        delete ret.__v;
+      transform(_doc, ret) {
+        const serialized = ret as unknown as Record<string, unknown>;
+
+        serialized.id = serialized._id;
+        delete serialized._id;
+        delete serialized.password;
+        delete serialized.__v;
       },
     },
   },
@@ -52,10 +56,8 @@ userSchema.pre("save", async function () {
     const hashed = await Password.toHash(this.get("password"));
     this.set("password", hashed);
   }
-  // done();
 });
 
-// Custom function built into a model
 userSchema.statics.build = (attrs: UserAttrs) => {
   return new User(attrs);
 };
