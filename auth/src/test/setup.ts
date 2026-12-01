@@ -3,11 +3,7 @@ import mongoose from "mongoose";
 import request from "supertest";
 import { app } from "../app.js";
 declare global {
-  namespace NodeJS {
-    interface Global {
-      signin(): Promise<string[]>
-    }
-  }
+  var signin: () => Promise<string[]>;
 }
 
 let mongo: MongoMemoryServer;
@@ -46,5 +42,8 @@ global.signin = async () => {
     })
     .expect(201);
   const cookie = response.get("Set-Cookie");
+  if (!cookie) {
+    throw new Error("Sign-in response did not include a cookie");
+  }
   return cookie;
 };
