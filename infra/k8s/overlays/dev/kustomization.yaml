@@ -1,0 +1,32 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: ticketing-dev
+
+resources:
+- ../../base
+
+images:
+- name: joisyousef/auth
+  newName: ghcr.io/joisyousef/ticketing-auth
+  newTag: a397161aed88d3e88d7a87e118720430bef0d582
+
+- name: joisyousef/tickets
+  newName: ghcr.io/joisyousef/ticketing-tickets
+  newTag: bd977ff95bfd412e99105aa458bf6195c8ff2663
+
+- name: joisyousef/orders
+  newName: ghcr.io/joisyousef/ticketing-orders
+  newTag: 80571f1fcde013315fbf07792e01142bec250a81
+
+- name: joisyousef/payments
+  newName: ghcr.io/joisyousef/ticketing-payments
+  newTag: a7195145409013a3ed20c26eb7836a8a9a438d8c
+
+- name: joisyousef/expiration
+  newName: ghcr.io/joisyousef/ticketing-expiration
+  newTag: 51dfb2c942d508fc64c22e412eb01415911503df
+
+- name: joisyousef/ticketing-client
+  newName: ghcr.io/joisyousef/ticketing-client
+  newTag: 05ac4acf90bb0a02ec2005917f6b1a43f9e8bd90
