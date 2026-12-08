@@ -30,3 +30,12 @@ images:
 - name: joisyousef/ticketing-client
   newName: ghcr.io/joisyousef/ticketing-client
   newTag: 05ac4acf90bb0a02ec2005917f6b1a43f9e8bd90
+
+patches:
+- target:
+    kind: Deployment
+  patch: |-
+    - op: add
+      path: /spec/template/spec/imagePullSecrets
+      value:
+        - name: ghcr-pull
