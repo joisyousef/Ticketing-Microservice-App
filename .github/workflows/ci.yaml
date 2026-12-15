@@ -162,54 +162,7 @@ jobs:
         env:
           CHANGED_SERVICES: ${{ needs.changes.outputs.services }}
           IMAGE_TAG: ${{ github.sha }}
-        run: |
-          python3 - <<'PY'
-          import json
-          import os
-          import re
-          from pathlib import Path
-
-          image_by_service = {
-              "auth": "ghcr.io/joisyousef/ticketing-auth",
-              "tickets": "ghcr.io/joisyousef/ticketing-tickets",
-              "orders": "ghcr.io/joisyousef/ticketing-orders",
-              "payments": "ghcr.io/joisyousef/ticketing-payments",
-              "expiration": "ghcr.io/joisyousef/ticketing-expiration",
-              "client": "ghcr.io/joisyousef/ticketing-client",
-          }
-
-          changed = json.loads(os.environ["CHANGED_SERVICES"])
-          tag = os.environ["IMAGE_TAG"]
-
-          path = Path("infra/k8s/overlays/dev/kustomization.yaml")
-          content = path.read_text()
-
-          for service in changed:
-              if service not in image_by_service:
-                  raise SystemExit(f"Unknown service: {service}")
-
-              image = re.escape(image_by_service[service])
-
-              pattern = re.compile(
-                  rf"(?m)(^  - name: [^\n]+\n"
-                  rf"    newName: {image}\n"
-                  rf"    newTag: )[^\n]+"
-              )
-
-              content, count = pattern.subn(
-                  lambda match: match.group(1) + tag,
-                  content
-              )
-
-              if count != 1:
-                  raise SystemExit(
-                      f"Expected exactly one mapping for {service}, found {count}"
-                  )
-
-              print(f"Updated {service} to {tag}")
-
-          path.write_text(content)
-          PY
+        run: python3 .github/scripts/bump_dev_images.py
 
       - name: Commit Dev image updates
         run: |
