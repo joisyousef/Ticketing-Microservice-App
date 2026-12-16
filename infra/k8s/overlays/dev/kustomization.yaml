@@ -39,3 +39,9 @@ patches:
       path: /spec/template/spec/imagePullSecrets
       value:
         - name: ghcr-pull
+- target:
+    kind: Ingress
+  patch: |-
+    - op: replace
+      path: /spec/rules/0/host
+      value: dev.ticketing.dev

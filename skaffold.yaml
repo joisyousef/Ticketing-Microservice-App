@@ -1,8 +1,11 @@
 apiVersion: skaffold/v4beta3
 kind: Config
 manifests:
-  rawYaml:
-  - ./infra/k8s/*
+  kustomize:
+    paths:
+    - infra/k8s/base
+deploy:
+  kubectl: {}
 build:
   local:
     push: false
