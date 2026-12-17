@@ -5,6 +5,9 @@ namespace: ticketing-prod
 
 resources:
 - ../../base
+- secrets/jwt-secret.yaml
+- secrets/stripe-secret.yaml
+- secrets/ghcr-pull.yaml
 
 images:
 - name: joisyousef/auth
