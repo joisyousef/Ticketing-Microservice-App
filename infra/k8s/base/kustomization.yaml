@@ -15,3 +15,100 @@ resources:
   - payments-mongo-depl.yaml
   - tickets-depl.yaml
   - tickets-mongo-depl.yaml
+  - hpa.yaml
+patches:
+  - target:
+      group: apps
+      version: v1
+      kind: Deployment
+      name: auth-depl
+    patch: |-
+      - op: add
+        path: /spec/template/spec/containers/0/resources
+        value: &resources
+          requests:
+            cpu: 100m
+            memory: 128Mi
+          limits:
+            cpu: 500m
+            memory: 512Mi
+
+  - target:
+      group: apps
+      version: v1
+      kind: Deployment
+      name: client-depl
+    patch: |-
+      - op: add
+        path: /spec/template/spec/containers/0/resources
+        value:
+          requests:
+            cpu: 100m
+            memory: 128Mi
+          limits:
+            cpu: 500m
+            memory: 512Mi
+
+  - target:
+      group: apps
+      version: v1
+      kind: Deployment
+      name: expiration-depl
+    patch: |-
+      - op: add
+        path: /spec/template/spec/containers/0/resources
+        value:
+          requests:
+            cpu: 100m
+            memory: 128Mi
+          limits:
+            cpu: 500m
+            memory: 512Mi
+
+  - target:
+      group: apps
+      version: v1
+      kind: Deployment
+      name: orders-depl
+    patch: |-
+      - op: add
+        path: /spec/template/spec/containers/0/resources
+        value:
+          requests:
+            cpu: 100m
+            memory: 128Mi
+          limits:
+            cpu: 500m
+            memory: 512Mi
+
+  - target:
+      group: apps
+      version: v1
+      kind: Deployment
+      name: payments-depl
+    patch: |-
+      - op: add
+        path: /spec/template/spec/containers/0/resources
+        value:
+          requests:
+            cpu: 100m
+            memory: 128Mi
+          limits:
+            cpu: 500m
+            memory: 512Mi
+
+  - target:
+      group: apps
+      version: v1
+      kind: Deployment
+      name: tickets-depl
+    patch: |-
+      - op: add
+        path: /spec/template/spec/containers/0/resources
+        value:
+          requests:
+            cpu: 100m
+            memory: 128Mi
+          limits:
+            cpu: 500m
+            memory: 512Mi
