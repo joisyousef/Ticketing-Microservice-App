@@ -27,3 +27,21 @@ resource "helm_release" "argocd" {
   wait             = true
   timeout          = 600
 }
+
+
+resource "helm_release" "sealed_secrets" {
+  name       = "sealed-secrets"
+  namespace  = "kube-system"
+  repository = "https://bitnami.github.io/sealed-secrets"
+  chart      = "sealed-secrets"
+  version    = "2.22.0"
+
+  wait    = true
+  timeout = 300
+
+  values = [
+    yamlencode({
+      fullnameOverride = "sealed-secrets-controller"
+    })
+  ]
+}
