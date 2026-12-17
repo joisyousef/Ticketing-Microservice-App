@@ -1,0 +1,22 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+
+metadata:
+  name: ticketing-prod
+  namespace: argocd
+
+spec:
+  project: default
+
+  source:
+    repoURL: https://github.com/joisyousef/Ticketing-Microservice-App.git
+    targetRevision: master
+    path: infra/k8s/overlays/prod
+
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: ticketing-prod
+
+  syncPolicy:
+    syncOptions:
+      - CreateNamespace=true
