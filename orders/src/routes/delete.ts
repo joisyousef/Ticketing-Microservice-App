@@ -25,10 +25,10 @@ router.delete(
     if (order.userId !== req.currentUser!.id) {
       throw new NotAuthorizedError();
     }
-    order.status = OrderStatus.Cancelled;
+    order.set({ status: OrderStatus.Cancelled, isActive: false });
     await order.save();
 
-    new OrderCancelledPublisher(natsWrapper.client).publish({
+    await new OrderCancelledPublisher(natsWrapper.client).publish({
       id: order.id,
       version: order.version,
       ticket: {

@@ -3,6 +3,13 @@ import { app } from "../../app.js";
 import { Ticket } from "../../models/ticket.js";
 import mongoose from "mongoose";
 
+it("requires authentication", async () => {
+  await request(app)
+    .get(`/api/orders/${new mongoose.Types.ObjectId().toHexString()}`)
+    .send()
+    .expect(401);
+});
+
 it("fetches the order", async () => {
   // Create a ticket
   const ticket = Ticket.build({

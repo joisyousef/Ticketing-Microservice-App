@@ -55,9 +55,16 @@ router.post(
       expiresAt: expiration,
       ticket,
     });
-    await order.save();
+    try {
+      await order.save();
+    } catch (err: unknown) {
+      if (typeof err === "object" && err !== null && "code" in err && err.code === 11000) {
+        throw new BadRequestError("Ticket is already reserved");
+      }
+      throw err;
+    }
     // Publish an event saying order has been created
-    new OrderCreatedPublisher(natsWrapper.client).publish({
+    await new OrderCreatedPublisher(natsWrapper.client).publish({
       id: order.id,
       version: order.version,
       status: order.status,

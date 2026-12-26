@@ -8,6 +8,7 @@ import {
   NotAuthorizedError,
 } from "@elsrogy-tickets/common";
 import { Order } from "../models/order.js";
+import { OrderStatus } from "@elsrogy-tickets/common";
 import { stripe } from "../stripe.js";
 import { Payment } from "../models/payment.js";
 import { PaymentCreatedPublisher } from "../events/publishers/payment-created-publisher.js";
@@ -33,8 +34,16 @@ router.post(
       throw new NotAuthorizedError();
     }
 
-    if (order.status === "cancelled") {
-      throw new BadRequestError("Cannot pay for a cancelled order");
+    if (
+      order.status === OrderStatus.Cancelled ||
+      order.status === OrderStatus.Complete
+    ) {
+      throw new BadRequestError("Order cannot be paid in its current state");
+    }
+
+    const existingPayment = await Payment.findOne({ orderId });
+    if (existingPayment) {
+      return res.status(200).send({ id: existingPayment.stripeId });
     }
 
     const paymentMethod = await stripe.paymentMethods.create({
@@ -52,6 +61,8 @@ router.post(
         orderId: order.id,
         userId: req.currentUser!.id,
       },
+    }, {
+      idempotencyKey: `order:${order.id}`,
     });
     const payment = Payment.build({
       orderId,

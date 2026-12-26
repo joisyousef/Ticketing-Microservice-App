@@ -16,6 +16,8 @@ resources:
   - tickets-depl.yaml
   - tickets-mongo-depl.yaml
   - hpa.yaml
+  - storage.yaml
+  - network-policies.yaml
 patches:
   - target:
       group: apps
@@ -32,6 +34,82 @@ patches:
           limits:
             cpu: 500m
             memory: 512Mi
+
+  - target:
+      group: apps
+      version: v1
+      kind: Deployment
+      name: auth-depl
+    patch: |-
+      - op: add
+        path: /spec/template/spec/securityContext
+        value: {runAsNonRoot: true, seccompProfile: {type: RuntimeDefault}}
+      - op: add
+        path: /spec/template/spec/containers/0/readinessProbe
+        value: {httpGet: {path: /healthz, port: 3000}, initialDelaySeconds: 3, periodSeconds: 5}
+      - op: add
+        path: /spec/template/spec/containers/0/livenessProbe
+        value: {httpGet: {path: /healthz, port: 3000}, initialDelaySeconds: 10, periodSeconds: 10}
+      - op: add
+        path: /spec/template/spec/containers/0/securityContext
+        value: {allowPrivilegeEscalation: false, capabilities: {drop: [ALL]}}
+
+  - target:
+      group: apps
+      version: v1
+      kind: Deployment
+      name: tickets-depl
+    patch: |-
+      - op: add
+        path: /spec/template/spec/securityContext
+        value: {runAsNonRoot: true, seccompProfile: {type: RuntimeDefault}}
+      - op: add
+        path: /spec/template/spec/containers/0/readinessProbe
+        value: {httpGet: {path: /healthz, port: 3000}, initialDelaySeconds: 3, periodSeconds: 5}
+      - op: add
+        path: /spec/template/spec/containers/0/livenessProbe
+        value: {httpGet: {path: /healthz, port: 3000}, initialDelaySeconds: 10, periodSeconds: 10}
+      - op: add
+        path: /spec/template/spec/containers/0/securityContext
+        value: {allowPrivilegeEscalation: false, capabilities: {drop: [ALL]}}
+
+  - target:
+      group: apps
+      version: v1
+      kind: Deployment
+      name: orders-depl
+    patch: |-
+      - op: add
+        path: /spec/template/spec/securityContext
+        value: {runAsNonRoot: true, seccompProfile: {type: RuntimeDefault}}
+      - op: add
+        path: /spec/template/spec/containers/0/readinessProbe
+        value: {httpGet: {path: /healthz, port: 3000}, initialDelaySeconds: 3, periodSeconds: 5}
+      - op: add
+        path: /spec/template/spec/containers/0/livenessProbe
+        value: {httpGet: {path: /healthz, port: 3000}, initialDelaySeconds: 10, periodSeconds: 10}
+      - op: add
+        path: /spec/template/spec/containers/0/securityContext
+        value: {allowPrivilegeEscalation: false, capabilities: {drop: [ALL]}}
+
+  - target:
+      group: apps
+      version: v1
+      kind: Deployment
+      name: payments-depl
+    patch: |-
+      - op: add
+        path: /spec/template/spec/securityContext
+        value: {runAsNonRoot: true, seccompProfile: {type: RuntimeDefault}}
+      - op: add
+        path: /spec/template/spec/containers/0/readinessProbe
+        value: {httpGet: {path: /healthz, port: 3000}, initialDelaySeconds: 3, periodSeconds: 5}
+      - op: add
+        path: /spec/template/spec/containers/0/livenessProbe
+        value: {httpGet: {path: /healthz, port: 3000}, initialDelaySeconds: 10, periodSeconds: 10}
+      - op: add
+        path: /spec/template/spec/containers/0/securityContext
+        value: {allowPrivilegeEscalation: false, capabilities: {drop: [ALL]}}
 
   - target:
       group: apps

@@ -8,7 +8,7 @@ import { queueGroupName } from "./queue-group-name.js";
 import { Ticket } from "../../models/ticket.js";
 import { TicketUpdatedPublisher } from "../publishers/ticket-updated.publisher.js";
 
-export class OrderCancelledListener extends Listener<OrderCancelledListener> {
+export class OrderCancelledListener extends Listener<OrderCancelledEvent> {
   subject: Subjects.OrderCancelled = Subjects.OrderCancelled;
   queueGroupName = queueGroupName;
 

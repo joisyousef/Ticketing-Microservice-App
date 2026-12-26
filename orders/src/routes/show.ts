@@ -1,11 +1,15 @@
 import express, { type Request, type Response } from "express";
 import { Order } from "../models/order.js";
-import { NotAuthorizedError, NotFoundError } from "@elsrogy-tickets/common";
+import {
+  NotAuthorizedError,
+  NotFoundError,
+  requireAuth,
+} from "@elsrogy-tickets/common";
 
 const router = express.Router();
 
 // Need to test this route
-router.get("/api/orders/:orderId", async (req: Request, res: Response) => {
+router.get("/api/orders/:orderId", requireAuth, async (req: Request, res: Response) => {
   const order = await Order.findById(req.params.orderId).populate("ticket");
 
   if (!order) {

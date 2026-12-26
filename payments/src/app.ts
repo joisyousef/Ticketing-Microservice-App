@@ -12,11 +12,14 @@ const app = express();
 app.set("trust proxy", true);
 app.use(express.json());
 
+app.get("/healthz", (_req, res) => res.status(200).send({ status: "ok" }));
+
 app.use(
   cookieSession({
     signed: false,
-    // secure: true,
     secure: process.env.NODE_ENV !== "test",
+    httpOnly: true,
+    sameSite: "lax",
   }),
 );
 

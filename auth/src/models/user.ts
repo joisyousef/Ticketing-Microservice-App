@@ -31,6 +31,10 @@ const userSchema = new mongoose.Schema<UserDoc, UserModel>(
     email: {
       type: String,
       required: true,
+      unique: true,
+      index: true,
+      lowercase: true,
+      trim: true,
     },
     password: {
       type: String,

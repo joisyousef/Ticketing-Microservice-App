@@ -27,6 +27,10 @@ export const currentUser = (
     const payload = jwt.verify(
       req.session.jwt,
       process.env.JWT_KEY!,
+      {
+        issuer: "ticketing-auth",
+        audience: "ticketing-api",
+      },
     ) as UserPayload;
     req.currentUser = payload;
   } catch (err) {}

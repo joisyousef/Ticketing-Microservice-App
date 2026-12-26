@@ -17,6 +17,7 @@ interface OrderDoc extends mongoose.Document {
   expiresAt: Date;
   ticket: TicketDoc;
   version: number;
+  isActive: boolean;
 }
 
 interface OrderModel extends mongoose.Model<OrderDoc> {
@@ -42,6 +43,11 @@ const orderSchema = new mongoose.Schema(
       type: mongoose.Schema.Types.ObjectId,
       ref: "Ticket",
     },
+    isActive: {
+      type: Boolean,
+      required: true,
+      default: true,
+    },
   },
   {
     optimisticConcurrency: true,
@@ -53,6 +59,13 @@ const orderSchema = new mongoose.Schema(
       },
     },
   },
+);
+
+// Only one non-cancelled order may reserve a ticket. This closes the race
+// between isReserved() and order creation across horizontally scaled pods.
+orderSchema.index(
+  { ticket: 1, isActive: 1 },
+  { unique: true, partialFilterExpression: { isActive: true } },
 );
 
 // orderSchema.set("versionKey", "version");

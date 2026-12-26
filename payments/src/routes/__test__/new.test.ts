@@ -108,6 +108,9 @@ it("returns a 201 with valid inputs", async () => {
   expect(paymentIntentOptions.confirm).toEqual(true);
   expect(paymentIntentOptions.metadata.orderId).toEqual(order.id);
   expect(paymentIntentOptions.metadata.userId).toEqual(userId);
+  expect(createPaymentIntent.mock.calls[0]?.[1]).toEqual({
+    idempotencyKey: `order:${order.id}`,
+  });
 
   const payment = await Payment.findOne({
     orderId: order.id,

@@ -26,6 +26,7 @@ export class ExpirationCompleteListener extends Listener<ExpirationCompleteEvent
 
     order.set({
       status: OrderStatus.Cancelled,
+      isActive: false,
     });
     await order.save();
 

@@ -18,7 +18,8 @@ router.post(
   ],
   validateRequest,
   async (req: Request, res: Response) => {
-    const { email, password } = req.body;
+    const email = req.body.email.trim().toLowerCase();
+    const { password } = req.body;
     const exisitingUser = await User.findOne({ email });
     if (!exisitingUser) {
       throw new BadRequestError("Invalid Credentials");
@@ -38,6 +39,11 @@ router.post(
         email: exisitingUser.email,
       },
       process.env.JWT_KEY!,
+      {
+        expiresIn: "15m",
+        issuer: "ticketing-auth",
+        audience: "ticketing-api",
+      },
     );
 
     // Store it on a session object

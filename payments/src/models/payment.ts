@@ -19,6 +19,8 @@ const paymentSchema = new mongoose.Schema(
     orderId: {
       required: true,
       type: String,
+      unique: true,
+      index: true,
     },
     stripeId: {
       required: true,
@@ -43,4 +45,3 @@ export const Payment = mongoose.model<PaymentDoc, PaymentModel>(
   "Payment",
   paymentSchema,
 );
- 
